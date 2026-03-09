@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoniCloud AI | Assistive Communication Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <span class="logo-text">SoniCloud</span>
+            </div>
+            <ul class="nav-links">
+                <li class="active" title="Dashboard"><i>📊</i></li>
+                <li title="Devices"><i>📱</i></li>
+                <li title="Translation"><i>🌐</i></li>
+                <li title="History"><i>📜</i></li>
+                <li title="Settings"><i>⚙️</i></li>
+            </ul>
+            <div class="user-profile">
+                <div class="avatar"></div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <div class="header-info">
+                    <h1>System Overview</h1>
+                    <p>Monitoring AI Gesture Recognition & Translation Pipeline</p>
+                </div>
+                <div class="system-metrics">
+                    <div class="metric">
+                        <span class="label">CPU</span>
+                        <span class="value" id="cpuMetric">14%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="label">LATENCY</span>
+                        <span class="value" id="latencyMetric">12ms</span>
+                    </div>
+                    <div class="metric">
+                        <span class="label">UPTIME</span>
+                        <span class="value" id="uptimeMetric">02:45:12</span>
+                    </div>
+                </div>
+                <div class="status-badges">
+                    <div class="badge pulse-green">
+                        <span class="dot"></span> System Live
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- Live Gesture Recognition -->
+                <section class="card gesture-preview">
+                    <div class="card-header">
+                        <h2>Live Recognition</h2>
+                        <span class="view-all">60 FPS</span>
+                    </div>
+                    <div class="preview-window">
+                        <div class="skeleton-overlay" id="skeleton">
+                            <!-- JS will inject skeletal points here -->
+                        </div>
+                        <div class="gesture-label" id="gestureLabel">Detecting...</div>
+                        <video id="webcam" autoplay muted></video>
+                    </div>
+                    <div class="preview-stats">
+                        <div class="stat">
+                            <span class="label">Confidence</span>
+                            <span class="value" id="confidenceValue">98.4%</span>
+                        </div>
+                        <div class="stat">
+                            <span class="label">Inference</span>
+                            <span class="value">12ms</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Translation Control -->
+                <section class="card translation-control">
+                    <div class="card-header">
+                        <h2>Translation Engine</h2>
+                    </div>
+                    <div class="language-selection">
+                        <div class="lang-box">
+                            <label>Input</label>
+                            <div class="select-wrapper">
+                                <select id="inputLang">
+                                    <option value="isl">Indian Sign Language</option>
+                                    <option value="asl">American Sign Language</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="swap-icon">⇄</div>
+                        <div class="lang-box">
+                            <label>Output</label>
+                            <div class="select-wrapper">
+                                <select id="outputLang">
+                                    <option value="en">English (Voice)</option>
+                                    <option value="hi">Hindi (Voice)</option>
+                                    <option value="es">Spanish (Voice)</option>
+                                    <option value="fr">French (Voice)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="voice-preview">
+                        <button id="testVoiceBtn">Test Voice Output</button>
+                    </div>
+                </section>
+
+                <!-- Device Connectivity -->
+                <section class="card device-status">
+                    <div class="card-header">
+                        <h2>Device Network</h2>
+                    </div>
+                    <ul class="device-list">
+                        <li class="device connected" id="device-camera">
+                            <span class="icon">📷</span>
+                            <div class="info">
+                                <span class="name">Leap Camera v2</span>
+                                <span class="status">Connected</span>
+                            </div>
+                            <button class="device-toggle" data-device="camera">Disconnect</button>
+                        </li>
+                        <li class="device connected" id="device-mobile">
+                            <span class="icon">📱</span>
+                            <div class="info">
+                                <span class="name">Mobile Interface</span>
+                                <span class="status">Syncing</span>
+                            </div>
+                            <button class="device-toggle" data-device="mobile">Disconnect</button>
+                        </li>
+                        <li class="device disconnected" id="device-glasses">
+                            <span class="icon">👓</span>
+                            <div class="info">
+                                <span class="name">Smart Glasses</span>
+                                <span class="status">Disconnected</span>
+                            </div>
+                            <button class="device-toggle" data-device="glasses">Connect</button>
+                        </li>
+                    </ul>
+                </section>
+
+                <!-- Transcription Feed -->
+                <section class="card transcription-feed">
+                    <div class="card-header">
+                        <h2>Transcript History</h2>
+                        <div class="feed-controls">
+                            <button id="pauseFeedBtn" class="control-btn">Pause</button>
+                            <button id="clearFeedBtn" class="control-btn">Clear</button>
+                        </div>
+                    </div>
+                    <div class="feed-container" id="transcriptFeed">
+                        <!-- History items will be injected here -->
+                        <div class="feed-item placeholder">
+                            Waiting for gestures...
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
